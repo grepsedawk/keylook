@@ -12,12 +12,10 @@ object Keylook {
     private val controls = Controls()
 
     // MOD_* are read at runtime: the values changed when 26.3 moved from GLFW to SDL, and Kotlin would inline them.
-    private val modifierGate = ModifierGate(
-        mapOf("MOD_CONTROL" to "control", "MOD_ALT" to "alt", "MOD_SUPER" to "win").entries.associate { (field, key) ->
-            InputConstants::class.java.getField(field).getInt(null) to
-                setOf(InputConstants.getKey("key.keyboard.left.$key"), InputConstants.getKey("key.keyboard.right.$key"))
-        },
-    )
+    private val blockingModifiers =
+        mapOf(modifierGroup("MOD_CONTROL", "control"), modifierGroup("MOD_ALT", "alt"), modifierGroup("MOD_SUPER", "win"))
+    private val snapModifiers = blockingModifiers + modifierGroup("MOD_SHIFT", "shift")
+    private val modifierGate = ModifierGate(blockingModifiers)
     private val overlay = overlayAccessor()
     private lateinit var mappings: Map<Input, KeyMapping>
 
@@ -35,13 +33,16 @@ object Keylook {
             !mc.isPaused && mc.isWindowActive && overlay(mc) == null,
     )
 
+    // A remapped modifier (macOS Caps Lock as Control) sends no key event of its own on GLFW; only the mods show it.
     fun onKey(key: InputConstants.Key, down: Boolean, action: Int, modifiers: Int) {
-        if (down && action != InputConstants.PRESS) return
         val mc = Minecraft.getInstance()
         sync(mc)
         val now = now()
+        val snapKey = KeyMappingHelper.getBoundKeyOf(mappings.getValue(Input.SNAP))
+        controls.modifiers(snapModifierHeld(key, down, modifiers, snapKey, snapModifiers), now)
+        if (down && action != InputConstants.PRESS) return
         actionsOf(mc, key).forEach { controls.vanilla(it, down, now) }
-        val modified = down && modifierGate.blocks(key, modifiers, KeyMappingHelper.getBoundKeyOf(mappings.getValue(Input.SNAP)))
+        val modified = down && modifierGate.blocks(key, modifiers, snapKey)
         for ((input, mapping) in mappings) {
             if (KeyMappingHelper.getBoundKeyOf(mapping) != key) continue
             if (down) controls.press(input, now, modified) else controls.release(input, now)
@@ -73,6 +74,10 @@ object Keylook {
         sync(Minecraft.getInstance())
         return original.call(mapping) || controls.isDown(action)
     }
+
+    private fun modifierGroup(field: String, key: String): Pair<Int, Set<InputConstants.Key>> =
+        InputConstants::class.java.getField(field).getInt(null) to
+            setOf(InputConstants.getKey("key.keyboard.left.$key"), InputConstants.getKey("key.keyboard.right.$key"))
 
     private fun actionOf(mapping: KeyMapping): Action? {
         val options = Minecraft.getInstance().options

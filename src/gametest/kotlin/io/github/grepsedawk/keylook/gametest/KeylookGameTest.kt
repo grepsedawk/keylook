@@ -94,6 +94,50 @@ class KeylookGameTest : FabricClientGameTest {
             check(context, rotation(context).first == 180f) { "Alt+L did not snap with snap rebound to Alt: ${rotation(context)}" }
             rebindSnap(context, ctrl)
 
+            val capsLock = key("caps.lock")
+            look(100f, 0f)
+            chord(capsLock, modControl, l)
+            check(context, rotation(context).first == 180f) { "Caps Lock as Control + L did not snap to 180: ${rotation(context)}" }
+
+            look(100f, 0f)
+            sendKey(context, l, InputConstants.PRESS, modControl)
+            context.waitTicks(3)
+            sendKey(context, l, InputConstants.RELEASE, modControl)
+            context.waitTicks(2)
+            check(context, rotation(context).first == 180f) { "L carrying only the Control bit did not snap: ${rotation(context)}" }
+            sendKey(context, capsLock, InputConstants.RELEASE, 0)
+
+            look(100f, 0f)
+            sendKey(context, capsLock, InputConstants.PRESS, modControl)
+            sendKey(context, l, InputConstants.PRESS, modControl)
+            context.waitTicks(5)
+            check(context, rotation(context).first == 180f) { "held L kept turning after a Caps Lock snap: ${rotation(context)}" }
+            sendKey(context, capsLock, InputConstants.RELEASE, 0)
+            context.waitTicks(5)
+            check(context, rotation(context).first > 180f) { "releasing Caps Lock did not resume turning: ${rotation(context)}" }
+            sendKey(context, l, InputConstants.RELEASE, 0)
+            context.waitTicks(2)
+
+            look(100f, 0f)
+            sendKey(context, h, InputConstants.PRESS, 0)
+            context.waitTicks(3)
+            sendKey(context, capsLock, InputConstants.PRESS, modControl)
+            context.waitTicks(2)
+            val paused = rotation(context).first
+            context.waitTicks(5)
+            check(context, paused < 100f && paused != 0f && rotation(context).first == paused) {
+                "Caps Lock after H should pause without snapping: $paused then ${rotation(context)}"
+            }
+            sendKey(context, capsLock, InputConstants.RELEASE, 0)
+            context.waitTicks(5)
+            check(context, rotation(context).first < paused) { "releasing Caps Lock after H did not resume turning: ${rotation(context)}" }
+            sendKey(context, h, InputConstants.RELEASE, 0)
+            context.waitTicks(2)
+
+            look(100f, 0f)
+            chord(key("right.control"), modControl, l)
+            check(context, rotation(context).first == 180f) { "Right Ctrl+L did not snap to 180: ${rotation(context)}" }
+
             look(0f, -90f)
             context.waitTicks(30)
             input.pressKey(u)

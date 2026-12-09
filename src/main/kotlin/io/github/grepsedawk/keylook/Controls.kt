@@ -24,6 +24,12 @@ class ModifierGate<K>(private val groups: Map<Int, Set<K>>) {
         groups.any { (bit, keys) -> modifiers and bit != 0 && snapKey !in keys && key !in keys }
 }
 
+// GLFW on X11 reports mods from before the event, so a key in the snap group goes by its own down state.
+fun <K> snapModifierHeld(key: K, down: Boolean, modifiers: Int, snapKey: K, groups: Map<Int, Set<K>>): Boolean {
+    val (bit, keys) = groups.entries.firstOrNull { snapKey in it.value } ?: return false
+    return if (key in keys) down else modifiers and bit != 0
+}
+
 data class Turn(val yaw: Double, val pitch: Double, val yawSnapped: Boolean, val pitchSnapped: Boolean) {
     companion object {
         val NONE = Turn(0.0, 0.0, false, false)
@@ -39,6 +45,8 @@ class Controls {
     private val yawSnaps = mutableListOf<Int>()
     private val pitchSnaps = mutableListOf<Int>()
     private var last: Double? = null
+    private var snapByModifier = false
+    private val snapping get() = snapByModifier || Input.SNAP in held
 
     var active = false
         private set
@@ -58,6 +66,7 @@ class Controls {
         yawSnaps.clear()
         pitchSnaps.clear()
         last = null
+        snapByModifier = false
     }
 
     fun press(input: Input, now: Double, modified: Boolean = false) {
@@ -67,7 +76,6 @@ class Controls {
         val action = Action.entries.firstOrNull { it.extra == input }
         val wasDown = action != null && isDown(action)
         held += input
-        val snapping = Input.SNAP in held
         when (input) {
             Input.LOOK_LEFT -> if (snapping) yawSnaps += -1
             Input.LOOK_RIGHT -> if (snapping) yawSnaps += 1
@@ -75,6 +83,12 @@ class Controls {
             Input.LOOK_UP -> if (snapping) pitchSnaps += -1
             else -> if (action != null && !wasDown) clicks[action.ordinal]++
         }
+    }
+
+    fun modifiers(snapHeld: Boolean, now: Double) {
+        if (!active) return
+        advance(now)
+        snapByModifier = snapHeld
     }
 
     fun release(input: Input, now: Double) {
@@ -127,7 +141,7 @@ class Controls {
     private fun advance(now: Double) {
         val previous = last
         last = now
-        if (previous == null || Input.SNAP in held) return
+        if (previous == null || snapping) return
         val seconds = (now - previous).coerceIn(0.0, MAX_STEP_MS) / 1000.0
         val precise = Input.PRECISE in held
         yaw += axis(Input.LOOK_RIGHT, Input.LOOK_LEFT) * (if (precise) PRECISE_RATE else YAW_RATE) * seconds

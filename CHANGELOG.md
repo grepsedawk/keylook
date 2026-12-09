@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.1] - 2026-12-09
+
+### Fixed
+
+- Caps Lock remapped to Control and Right Ctrl now work as the snap key
+
 ## [0.1.0] - 2026-12-09
 
 First release.

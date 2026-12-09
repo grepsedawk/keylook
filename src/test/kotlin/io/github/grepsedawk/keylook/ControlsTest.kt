@@ -123,6 +123,55 @@ class ControlsTest {
     }
 
     @Test
+    fun `the snap modifier bit snaps without a press of the bound key`() {
+        val c = started()
+        c.modifiers(snapHeld = true, now = 0.0)
+        c.press(Input.LOOK_RIGHT, 0.0)
+        val turn = c.frame(10.0, 100.0, 0.0)
+        assertNear(80.0, turn.yaw)
+        assertTrue(turn.yawSnapped)
+        c.modifiers(snapHeld = true, now = 20.0)
+        assertEquals(Turn.NONE, c.frame(500.0, 180.0, 0.0))
+    }
+
+    @Test
+    fun `clearing the snap modifier bit releases it`() {
+        val c = started()
+        c.modifiers(snapHeld = true, now = 0.0)
+        c.press(Input.LOOK_RIGHT, 0.0)
+        c.frame(10.0, 100.0, 0.0)
+        c.modifiers(snapHeld = false, now = 10.0)
+        val turn = c.frame(110.0, 180.0, 0.0)
+        assertNear(19.3, turn.yaw)
+        assertFalse(turn.yawSnapped)
+    }
+
+    @Test
+    fun `the snap modifier bit after H pauses smooth yaw without snapping`() {
+        val c = started()
+        c.press(Input.LOOK_LEFT, 0.0)
+        c.modifiers(snapHeld = true, now = 50.0)
+        val turn = c.frame(100.0, 0.0, 0.0)
+        assertNear(-9.65, turn.yaw)
+        assertFalse(turn.yawSnapped)
+        assertEquals(Turn.NONE, c.frame(200.0, 0.0, 0.0))
+        c.modifiers(snapHeld = false, now = 200.0)
+        assertNear(-19.3, c.frame(300.0, 0.0, 0.0).yaw)
+    }
+
+    @Test
+    fun `the bound key and the bit hold snap until both let go`() {
+        val c = started()
+        c.press(Input.LOOK_LEFT, 0.0)
+        c.press(Input.SNAP, 0.0)
+        c.modifiers(snapHeld = true, now = 0.0)
+        c.release(Input.SNAP, 0.0)
+        assertEquals(Turn.NONE, c.frame(100.0, 0.0, 0.0))
+        c.modifiers(snapHeld = false, now = 100.0)
+        assertNear(-19.3, c.frame(200.0, 0.0, 0.0).yaw)
+    }
+
+    @Test
     fun `precision does not scale snaps`() {
         assertNear(80.0, snap(100.0, 0.0, Input.PRECISE, Input.LOOK_RIGHT).yaw)
         assertNear(-120.0, snap(0.0, 30.0, Input.PRECISE, Input.LOOK_UP).pitch)
@@ -247,6 +296,39 @@ class ControlsTest {
         assertFalse(gate.blocks("lctrl", CTRL, snapKey = "v"))
         assertFalse(gate.blocks("ralt", ALT, snapKey = "v"))
         assertFalse(gate.blocks("lctrl", CTRL or SHIFT, snapKey = "lctrl"))
+    }
+
+    @Test
+    fun `a key carrying the snap key's bit is not blocked`() {
+        assertFalse(gate.blocks("caps", CTRL, snapKey = "lctrl"))
+        assertFalse(gate.blocks("caps", CTRL, snapKey = "rctrl"))
+    }
+
+    private val snapGroups = mapOf(
+        CTRL to setOf("lctrl", "rctrl"), ALT to setOf("lalt", "ralt"),
+        SUPER to setOf("lsuper", "rsuper"), SHIFT to setOf("lshift", "rshift"),
+    )
+
+    @Test
+    fun `any key carrying the snap key's modifier bit holds snap`() {
+        assertTrue(snapModifierHeld("caps", true, CTRL, snapKey = "lctrl", groups = snapGroups))
+        assertTrue(snapModifierHeld("l", true, CTRL or SHIFT, snapKey = "lctrl", groups = snapGroups))
+        assertTrue(snapModifierHeld("l", true, SHIFT, snapKey = "rshift", groups = snapGroups))
+        assertFalse(snapModifierHeld("caps", false, 0, snapKey = "lctrl", groups = snapGroups))
+        assertFalse(snapModifierHeld("l", true, ALT, snapKey = "lctrl", groups = snapGroups))
+    }
+
+    @Test
+    fun `a snap group key's own event goes by its down state, not stale mods`() {
+        assertTrue(snapModifierHeld("rctrl", true, 0, snapKey = "lctrl", groups = snapGroups))
+        assertFalse(snapModifierHeld("rctrl", false, CTRL, snapKey = "lctrl", groups = snapGroups))
+        assertFalse(snapModifierHeld("lctrl", false, CTRL, snapKey = "lctrl", groups = snapGroups))
+    }
+
+    @Test
+    fun `a non-modifier snap key is never held by mods`() {
+        assertFalse(snapModifierHeld("l", true, CTRL, snapKey = "v", groups = snapGroups))
+        assertFalse(snapModifierHeld("lctrl", true, CTRL, snapKey = "v", groups = snapGroups))
     }
 
     @Test

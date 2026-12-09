@@ -36,6 +36,7 @@ A few details:
 
 - Opposite keys cancel out (H and L together does nothing).
 - Snaps fire once per press. Holding the key doesn't repeat them, and they ignore C.
+- Either Ctrl key snaps, and so does Caps Lock if you've remapped it to Control (on a Mac, **System Settings** > **Keyboard** > **Modifier Keys**). The same goes for Shift, Alt or Cmd if you move **Snap modifier** to one of them.
 - If you press Ctrl _after_ you're already holding H or L, turning just pauses until you let go of Ctrl. Same for J and K.
 - U and I combine with the mouse. Holding U and left click together counts as one held attack, and it keeps going until you release both.
 - Keys pressed while holding Alt or Cmd/Super are ignored, so shortcuts from other mods don't turn your view. Ctrl is ignored too, unless it's your snap key (whatever key you bind **Snap modifier** to always works for snapping).
