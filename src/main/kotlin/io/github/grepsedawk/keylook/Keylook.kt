@@ -97,7 +97,9 @@ object Keylook {
         return { current.invoke(gui.get(it)) }
     }
 
-    private fun now(): Double = System.nanoTime() / 1_000_000.0
+    internal var clock: () -> Double = { System.nanoTime() / 1_000_000.0 }
+
+    private fun now(): Double = clock()
 
     private const val MOUSE_SCALE = 0.15
 }

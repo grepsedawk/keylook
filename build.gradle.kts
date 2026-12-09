@@ -23,6 +23,47 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
+val demo: SourceSet by sourceSets.creating {
+    compileClasspath += sourceSets.main.get().compileClasspath
+    runtimeClasspath += sourceSets.main.get().runtimeClasspath
+}
+
+kotlin.target.compilations.getByName("demo").associateWith(kotlin.target.compilations.getByName("main"))
+
+val demoFramesDir = layout.buildDirectory.dir("demo/frames")
+
+loom {
+    mods {
+        register("keylook-demo") {
+            sourceSet(demo)
+        }
+    }
+    runs {
+        register("demoFrames") {
+            client()
+            configName = "Demo frames"
+            source(demo)
+            runDir = "build/run/demo"
+            property("fabric.client.gametest")
+            property("keylook.demo.frames", demoFramesDir.get().asFile.absolutePath)
+        }
+    }
+}
+
+tasks.register<JavaExec>("demoGif") {
+    group = "keylook"
+    description = "Composites the demo frames with a keyboard overlay and writes docs/demo.gif."
+    classpath = demo.runtimeClasspath
+    mainClass = "io.github.grepsedawk.keylook.demo.ComposeKt"
+    jvmArgs("-Djava.awt.headless=true")
+    args(
+        demoFramesDir.get().asFile.absolutePath,
+        layout.buildDirectory.dir("demo/composited").get().asFile.absolutePath,
+        layout.projectDirectory.file("docs/demo.gif").asFile.absolutePath,
+    )
+    mustRunAfter("runDemoFrames")
+}
+
 fabricApi {
     configureTests {
         createSourceSet = true

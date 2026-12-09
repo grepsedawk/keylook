@@ -16,6 +16,8 @@ You need Java 25 (Temurin works well). The Gradle wrapper downloads everything e
 
 The built jar ends up in `build/libs/`.
 
+Regenerate `docs/demo.gif` with `./gradlew runDemoFrames demoGif` (opens a game window for about a minute; needs ffmpeg on your PATH).
+
 ## Layout
 
 - `Controls.kt` holds all the behavior (rates, snaps, clicks, timing) with no Minecraft imports, so it's covered by plain unit tests in `ControlsTest.kt`. Most changes belong here, with a test.

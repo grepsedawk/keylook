@@ -1,10 +1,24 @@
 # Keylook
 
-Play Minecraft without a mouse. Keylook lets you aim the camera, mine, place blocks and use items from the keyboard, and snap your view to exact directions with one key press. It's an accessibility mod, and it's just as handy if you'd simply rather keep your hands on the keys.
+Keylook is an accessibility mod for Minecraft that lets you play without a mouse: aim, mine, place blocks and use items from the keyboard, and snap your view to exact directions with one key press.
 
 It's a small client-side Fabric mod for Minecraft 26.1 through 26.4. It doesn't change anything on the server, so it works in singleplayer and on any multiplayer server.
 
-<!-- Demo GIF goes here: smooth L, C+L, Shift+L yaw snap, Shift+J/K pitch snaps, U mining, I opening a door -->
+![Keylook demo, with a keyboard in the corner lighting up each key as it is pressed. Holding L turns the camera right and H turns it back. Holding C with L turns slowly. Shift+L snaps to the next compass direction twice. Shift+K snaps the view straight up at the sun and Shift+J snaps it back level. Holding U breaks a dirt block, then Shift+H turns to a door and I opens it.](docs/demo.gif)
+
+## Who it helps
+
+Keylook is for players who can't use a mouse comfortably, or can't use one for long:
+
+- Motor disabilities or limited hand mobility
+- RSI, wrist or hand pain that gets worse with mouse use
+- Tremor, where small mouse movements are hard to control
+- One-handed play
+- Anyone whose mouse use is limited for a while (an injury, a cast, a bad day)
+
+It's also handy on a laptop trackpad, and for precision in general: facing exactly north, or looking straight down to bridge, is one key press instead of a careful flick. Plenty of people just like keeping their hands on the keys too.
+
+Inventory, chests and menus still need the mouse (or vanilla keyboard navigation with Tab and the arrow keys). Keylook covers looking around, attacking/mining and using items.
 
 ## Controls
 
@@ -27,18 +41,6 @@ A few details:
 - Keys pressed while holding Ctrl, Alt or Cmd/Super are ignored, so shortcuts from other mods don't turn your view.
 - Everything stops while chat, your inventory, the pause menu or any other screen is open, and when the game window loses focus. You need to press a key again after closing a screen.
 
-## Vim and HJKL
-
-If you know vim, HJKL works the way you'd expect: H and L turn left and right, J and K look down and up. Not a vim person? Rebind the 4 look keys to the arrow keys (see Rebinding below) and Shift+arrow snaps work the same way.
-
-## Who it helps
-
-- Players who can't use a mouse comfortably (RSI, tremor, limited hand mobility, one-handed play)
-- Players on a laptop trackpad who want precise aim
-- Anyone who wants to face exactly north, or look straight down to bridge, without fiddling
-
-Inventory, chests and menus still need the mouse (or the vanilla keyboard navigation with Tab and arrow keys). Keylook only covers looking around, attacking/mining and using items.
-
 ## Install (Prism Launcher)
 
 1. Create a new instance for Minecraft 26.1, 26.1.1, 26.1.2, 26.2, 26.3 or 26.4 and pick **Fabric** as the mod loader.
@@ -56,13 +58,14 @@ Go to **Options** > **Controls** > **Key Binds**, find **Advancements** and move
 
 All 8 keys live in their own **Keylook** section under **Options** > **Controls** > **Key Binds**. They're normal key bindings, so you can move any of them to another key or a mouse button, and your choices are saved with the rest of your controls.
 
+## Vim and HJKL
+
+If you know vim, HJKL works the way you'd expect: H and L turn left and right, J and K look down and up. Not a vim person? Rebind the 4 look keys to the arrow keys (see Rebinding above) and Shift+arrow snaps work the same way.
+
 ## FAQ
 
 **Can I change the turning speeds?**
 Not yet. The speeds are fixed in this first version (they match the JsMacros scripts Keylook grew out of). A settings screen for speeds might come later; open an issue if you need it.
-
-**I use Zoomify (or another zoom mod) on C.**
-Move one of them. Either rebind Keylook's **Precise look** or move the zoom key. Note vanilla also uses C + a number to save a hotbar in creative mode.
 
 **Shift also makes me sneak.**
 Yep, Left Shift is both sneak and the snap modifier by default, so you crouch for a moment while snapping. If that bothers you, move **Snap modifier** to another key.

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "keylook-demo",
+  "version": "1.0.0",
+  "name": "Keylook demo recorder",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": [
+      "io.github.grepsedawk.keylook.demo.KeylookDemo"
+    ]
+  },
+  "depends": {
+    "keylook": "*"
+  }
+}
