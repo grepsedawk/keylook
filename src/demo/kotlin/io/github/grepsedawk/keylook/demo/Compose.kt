@@ -30,17 +30,17 @@ private data class Cap(val label: String, val x: Double, val y: Int, val width: 
 private val layout = listOf(
     Cap("U", 0.75, 0), Cap("I", 1.75, 0),
     Cap("H", 0.0, 1), Cap("J", 1.0, 1), Cap("K", 2.0, 1), Cap("L", 3.0, 1),
-    Cap("Shift", 0.0, 2, 1.9), Cap("C", 2.0, 2),
+    Cap("Ctrl", 0.0, 2, 1.9), Cap("C", 2.0, 2),
 )
 
 private val hints = mapOf(
     "Keylook" to "aim without a mouse",
     "Turn" to "hold H / L",
     "Precision" to "hold C + H / L",
-    "Snap to compass" to "Shift + H / L",
-    "Snap up/down" to "Shift + J / K",
+    "Snap to compass" to "Ctrl + H / L",
+    "Snap up/down" to "Ctrl + J / K",
     "Attack" to "hold U",
-    "Use" to "Shift + H, then I",
+    "Use" to "Ctrl + H, then I",
 )
 
 fun main(args: Array<String>) {

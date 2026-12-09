@@ -38,10 +38,10 @@ Unit tests can't press real keys, so before a release run through this in `./gra
 - [ ] Hold L, then H: smooth turn both ways; both together cancel
 - [ ] Hold J and K: look down and up, stops at straight down and straight up
 - [ ] Hold C while turning: noticeably slower on both axes
-- [ ] Shift+L at about 100°: lands on exactly 180° (F3 shows facing). Holding L after the snap doesn't keep turning
-- [ ] Hold L, then press Shift: turning pauses, no snap; release Shift and it resumes
-- [ ] Shift+K from level: straight up. Shift+J from 30° down: straight down. Shift+K while straight up: nothing
-- [ ] Shift+L and Shift+J at the same time: both snaps happen
+- [ ] Ctrl+L at about 100°: lands on exactly 180° (F3 shows facing). Holding L after the snap doesn't keep turning
+- [ ] Hold L, then press Ctrl: turning pauses, no snap; release Ctrl and it resumes
+- [ ] Ctrl+K from level: straight up. Ctrl+J from 30° down: straight down. Ctrl+K while straight up: nothing
+- [ ] Ctrl+L and Ctrl+J at the same time: both snaps happen
 - [ ] Tap U on a block: one hit. Hold U: keeps mining. Hold U, press and release left click, release U: mining continues until both are released
 - [ ] Tap I on a door: opens once. Hold I with a block: places like holding right click
 - [ ] Hold L, open chat (T) or inventory (E), close it: you are not still turning and nothing fires on its own

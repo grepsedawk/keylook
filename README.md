@@ -4,7 +4,7 @@ Keylook is an accessibility mod for Minecraft that lets you play without a mouse
 
 It's a small client-side Fabric mod for Minecraft 26.1 through 26.4. It doesn't change anything on the server, so it works in singleplayer and on any multiplayer server.
 
-![Keylook demo, with a keyboard in the corner lighting up each key as it is pressed. Holding L turns the camera right and H turns it back. Holding C with L turns slowly. Shift+L snaps to the next compass direction twice. Shift+K snaps the view straight up at the sun and Shift+J snaps it back level. Holding U breaks a dirt block, then Shift+H turns to a door and I opens it.](docs/demo.gif)
+![Keylook demo, with a keyboard in the corner lighting up each key as it is pressed. Holding L turns the camera right and H turns it back. Holding C with L turns slowly. Ctrl+L snaps to the next compass direction twice. Ctrl+K snaps the view straight up at the sun and Ctrl+J snaps it back level. Holding U breaks a dirt block, then Ctrl+H turns to a door and I opens it.](docs/demo.gif)
 
 ## Who it helps
 
@@ -27,8 +27,8 @@ Inventory, chests and menus still need the mouse (or vanilla keyboard navigation
 | H / L | Hold | Turn left / right (193° per second) |
 | J / K | Hold | Look down / up (151° per second), stops at straight up and straight down |
 | C | Hold with H/J/K/L | Precise turning, 40° per second on both axes |
-| Left Shift + H / L | Press | Snap to the next compass direction. Facing 100°, Shift+L takes you to 180° (the nearest direction is 90°, then one more step) |
-| Left Shift + J / K | Press | Snap between straight down, level and straight up. Shift+K from level looks straight up, Shift+J from 30° down looks straight down |
+| Left Ctrl + H / L | Press | Snap to the next compass direction. Facing 100°, Ctrl+L takes you to 180° (the nearest direction is 90°, then one more step) |
+| Left Ctrl + J / K | Press | Snap between straight down, level and straight up. Ctrl+K from level looks straight up, Ctrl+J from 30° down looks straight down |
 | U | Hold or tap | Attack / mine, same as left click |
 | I | Hold or tap | Use item / place block, same as right click |
 
@@ -36,9 +36,9 @@ A few details:
 
 - Opposite keys cancel out (H and L together does nothing).
 - Snaps fire once per press. Holding the key doesn't repeat them, and they ignore C.
-- If you press Shift _after_ you're already holding H or L, turning just pauses until you let go of Shift. Same for J and K.
+- If you press Ctrl _after_ you're already holding H or L, turning just pauses until you let go of Ctrl. Same for J and K.
 - U and I combine with the mouse. Holding U and left click together counts as one held attack, and it keeps going until you release both.
-- Keys pressed while holding Ctrl, Alt or Cmd/Super are ignored, so shortcuts from other mods don't turn your view.
+- Keys pressed while holding Alt or Cmd/Super are ignored, so shortcuts from other mods don't turn your view. Ctrl is ignored too, unless it's your snap key (whatever key you bind **Snap modifier** to always works for snapping).
 - Everything stops while chat, your inventory, the pause menu or any other screen is open, and when the game window loses focus. You need to press a key again after closing a screen.
 
 ## Install (Prism Launcher)
@@ -60,15 +60,17 @@ All 8 keys live in their own **Keylook** section under **Options** > **Controls*
 
 ## Vim and HJKL
 
-If you know vim, HJKL works the way you'd expect: H and L turn left and right, J and K look down and up. Not a vim person? Rebind the 4 look keys to the arrow keys (see Rebinding above) and Shift+arrow snaps work the same way.
+If you know vim, HJKL works the way you'd expect: H and L turn left and right, J and K look down and up. Not a vim person? Rebind the 4 look keys to the arrow keys (see Rebinding above) and Ctrl+arrow snaps work the same way.
+
+On a Mac, Ctrl+Left and Ctrl+Right switch desktops (Mission Control) by default, so a Ctrl+arrow snap would change Spaces instead. Turn those shortcuts off in **System Settings** > **Keyboard** > **Keyboard Shortcuts** > **Mission Control**, or move **Snap modifier** to another key.
 
 ## FAQ
 
 **Can I change the turning speeds?**
 Not yet. The speeds are fixed in this first version (they match the JsMacros scripts Keylook grew out of). A settings screen for speeds might come later; open an issue if you need it.
 
-**Shift also makes me sneak.**
-Yep, Left Shift is both sneak and the snap modifier by default, so you crouch for a moment while snapping. If that bothers you, move **Snap modifier** to another key.
+**Ctrl also makes me sprint.**
+Left Ctrl is sprint in vanilla too, so Keylook shares it. With the default Sprint: Hold it only sprints while you're walking forward, so snapping while standing still does nothing extra. With Sprint: Toggle, every Ctrl press flips sprint on or off, snaps included. If that bothers you, move **Snap modifier** to another key.
 
 **I used the old JsMacros look/attack/use scripts.**
 Disable those macros (or remove JsMacros) before using Keylook, otherwise both will turn you at once and you'll spin twice as fast.

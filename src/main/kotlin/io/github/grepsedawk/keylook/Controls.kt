@@ -9,7 +9,7 @@ enum class Input(val id: String, val defaultKey: String) {
     LOOK_UP("look_up", "key.keyboard.k"),
     LOOK_RIGHT("look_right", "key.keyboard.l"),
     PRECISE("precise", "key.keyboard.c"),
-    SNAP("snap", "key.keyboard.left.shift"),
+    SNAP("snap", "key.keyboard.left.control"),
     ATTACK("attack", "key.keyboard.u"),
     USE("use", "key.keyboard.i"),
 }
@@ -17,6 +17,11 @@ enum class Input(val id: String, val defaultKey: String) {
 enum class Action(val extra: Input) {
     ATTACK(Input.ATTACK),
     USE(Input.USE),
+}
+
+class ModifierGate<K>(private val groups: Map<Int, Set<K>>) {
+    fun blocks(key: K, modifiers: Int, snapKey: K): Boolean =
+        groups.any { (bit, keys) -> modifiers and bit != 0 && snapKey !in keys && key !in keys }
 }
 
 data class Turn(val yaw: Double, val pitch: Double, val yawSnapped: Boolean, val pitchSnapped: Boolean) {

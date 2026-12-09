@@ -51,38 +51,48 @@ class KeylookGameTest : FabricClientGameTest {
             context.waitTicks(2)
             check(context, rotation(context).first < 99f) { "holding H did not turn left" }
 
+            val ctrl = key("left.control")
+            val alt = key("left.alt")
+            val modControl = modifier("MOD_CONTROL")
+            val modAlt = modifier("MOD_ALT")
+
+            fun chord(modifierKey: InputConstants.Key, mask: Int, target: InputConstants.Key) {
+                sendKey(context, modifierKey, InputConstants.PRESS, mask)
+                sendKey(context, target, InputConstants.PRESS, mask)
+                context.waitTicks(3)
+                sendKey(context, target, InputConstants.RELEASE, mask)
+                sendKey(context, modifierKey, InputConstants.RELEASE, 0)
+                context.waitTicks(2)
+            }
+
             look(100f, 0f)
-            input.holdShift()
-            input.pressKey(l)
-            context.waitTicks(3)
-            input.releaseShift()
-            context.waitTicks(2)
-            check(context, rotation(context).first == 180f) { "Shift+L did not snap to 180: ${rotation(context)}" }
+            chord(ctrl, modControl, l)
+            check(context, rotation(context).first == 180f) { "Ctrl+L did not snap to 180: ${rotation(context)}" }
 
             look(0f, 30f)
-            input.holdShift()
-            input.pressKey(k)
-            context.waitTicks(3)
-            input.releaseShift()
-            context.waitTicks(2)
-            check(context, rotation(context).second == -90f) { "Shift+K did not snap up: ${rotation(context)}" }
+            chord(ctrl, modControl, k)
+            check(context, rotation(context).second == -90f) { "Ctrl+K did not snap up: ${rotation(context)}" }
 
             look(0f, 30f)
-            input.holdShift()
-            input.pressKey(j)
-            context.waitTicks(3)
-            input.releaseShift()
-            context.waitTicks(2)
-            check(context, rotation(context).second == 90f) { "Shift+J did not snap down: ${rotation(context)}" }
+            chord(ctrl, modControl, j)
+            check(context, rotation(context).second == 90f) { "Ctrl+J did not snap down: ${rotation(context)}" }
 
             look(0f, 0f)
-            sendKey(context, l, InputConstants.PRESS, InputConstants.MOD_CONTROL)
+            sendKey(context, alt, InputConstants.PRESS, modAlt)
+            sendKey(context, l, InputConstants.PRESS, modAlt)
             context.waitTicks(5)
             sendKey(context, l, InputConstants.REPEAT, 0)
             context.waitTicks(5)
-            sendKey(context, l, InputConstants.RELEASE, 0)
+            sendKey(context, l, InputConstants.RELEASE, modAlt)
+            sendKey(context, alt, InputConstants.RELEASE, 0)
             context.waitTicks(2)
-            check(context, rotation(context).first == 0f) { "Ctrl+L should be ignored: ${rotation(context)}" }
+            check(context, rotation(context).first == 0f) { "Alt+L should be ignored: ${rotation(context)}" }
+
+            rebindSnap(context, alt)
+            look(100f, 0f)
+            chord(alt, modAlt, l)
+            check(context, rotation(context).first == 180f) { "Alt+L did not snap with snap rebound to Alt: ${rotation(context)}" }
+            rebindSnap(context, ctrl)
 
             look(0f, -90f)
             context.waitTicks(30)
@@ -115,6 +125,16 @@ class KeylookGameTest : FabricClientGameTest {
                 .getDeclaredMethod("keyPress", Long::class.javaPrimitiveType, Int::class.javaPrimitiveType, KeyEvent::class.java)
                 .apply { isAccessible = true }
                 .invoke(mc.keyboardHandler, mc.window.handle(), action, keyEvent(key.value, modifiers, action == InputConstants.REPEAT))
+        }
+    }
+
+    // Read at runtime: MOD_* values differ between the GLFW and SDL versions, and Kotlin would inline them.
+    private fun modifier(name: String): Int = InputConstants::class.java.getField(name).getInt(null)
+
+    private fun rebindSnap(context: ClientGameTestContext, key: InputConstants.Key) {
+        context.runOnClient<RuntimeException> { mc ->
+            mc.options.keyMappings.single { it.name == "key.keylook.snap" }.setKey(key)
+            KeyMapping.resetMapping()
         }
     }
 

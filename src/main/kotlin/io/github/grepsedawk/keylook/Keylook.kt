@@ -10,14 +10,14 @@ import net.minecraft.resources.Identifier
 
 object Keylook {
     private val controls = Controls()
-    private val modifierKeys = listOf("control", "alt", "win")
-        .flatMap { listOf("key.keyboard.left.$it", "key.keyboard.right.$it") }
-        .map(InputConstants::getKey)
-        .toSet()
 
-    // Read at runtime: the values changed when 26.3 moved from GLFW to SDL, and Kotlin would inline them.
-    private val blockingModifiers = listOf("MOD_CONTROL", "MOD_ALT", "MOD_SUPER")
-        .fold(0) { mask, name -> mask or InputConstants::class.java.getField(name).getInt(null) }
+    // MOD_* are read at runtime: the values changed when 26.3 moved from GLFW to SDL, and Kotlin would inline them.
+    private val modifierGate = ModifierGate(
+        mapOf("MOD_CONTROL" to "control", "MOD_ALT" to "alt", "MOD_SUPER" to "win").entries.associate { (field, key) ->
+            InputConstants::class.java.getField(field).getInt(null) to
+                setOf(InputConstants.getKey("key.keyboard.left.$key"), InputConstants.getKey("key.keyboard.right.$key"))
+        },
+    )
     private val overlay = overlayAccessor()
     private lateinit var mappings: Map<Input, KeyMapping>
 
@@ -41,7 +41,7 @@ object Keylook {
         sync(mc)
         val now = now()
         actionsOf(mc, key).forEach { controls.vanilla(it, down, now) }
-        val modified = down && modifiers and blockingModifiers != 0 && key !in modifierKeys
+        val modified = down && modifierGate.blocks(key, modifiers, KeyMappingHelper.getBoundKeyOf(mappings.getValue(Input.SNAP)))
         for ((input, mapping) in mappings) {
             if (KeyMappingHelper.getBoundKeyOf(mapping) != key) continue
             if (down) controls.press(input, now, modified) else controls.release(input, now)

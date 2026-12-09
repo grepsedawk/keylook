@@ -98,7 +98,7 @@ class ControlsTest {
     }
 
     @Test
-    fun `shift with a new H or L press snaps one cardinal past the nearest`() {
+    fun `snap modifier with a new H or L press snaps one cardinal past the nearest`() {
         val c = started()
         c.press(Input.SNAP, 0.0)
         c.press(Input.LOOK_RIGHT, 0.0)
@@ -110,7 +110,7 @@ class ControlsTest {
     }
 
     @Test
-    fun `shift after H suppresses smooth yaw without snapping`() {
+    fun `snap modifier after H suppresses smooth yaw without snapping`() {
         val c = started()
         c.press(Input.LOOK_LEFT, 0.0)
         c.press(Input.SNAP, 50.0)
@@ -141,13 +141,13 @@ class ControlsTest {
     }
 
     @Test
-    fun `only left shift is the default snap key`() {
-        assertEquals("key.keyboard.left.shift", Input.SNAP.defaultKey)
-        assertTrue(Input.entries.none { it.defaultKey == "key.keyboard.right.shift" })
+    fun `left control is the default snap key`() {
+        assertEquals("key.keyboard.left.control", Input.SNAP.defaultKey)
+        assertTrue(Input.entries.none { it.defaultKey.contains("shift") })
     }
 
     @Test
-    fun `shift with J or K snaps between straight up, level and straight down`() {
+    fun `snap modifier with J or K snaps between straight up, level and straight down`() {
         assertNear(-120.0, snap(0.0, 30.0, Input.LOOK_UP).pitch)
         assertNear(60.0, snap(0.0, 30.0, Input.LOOK_DOWN).pitch)
         assertNear(110.0, snap(0.0, -20.0, Input.LOOK_DOWN).pitch)
@@ -162,7 +162,7 @@ class ControlsTest {
     }
 
     @Test
-    fun `shift after J suppresses smooth pitch without snapping`() {
+    fun `snap modifier after J suppresses smooth pitch without snapping`() {
         val c = started()
         c.press(Input.LOOK_DOWN, 0.0)
         c.press(Input.SNAP, 50.0)
@@ -204,7 +204,7 @@ class ControlsTest {
     }
 
     @Test
-    fun `presses with ctrl, alt or super are ignored but releases still apply`() {
+    fun `blocked presses are ignored but releases still apply`() {
         val c = started()
         c.press(Input.LOOK_RIGHT, 0.0, modified = true)
         c.press(Input.ATTACK, 0.0, modified = true)
@@ -213,6 +213,47 @@ class ControlsTest {
         c.press(Input.LOOK_RIGHT, 100.0)
         c.release(Input.LOOK_RIGHT, 150.0)
         assertNear(9.65, c.frame(200.0, 0.0, 0.0).yaw)
+    }
+
+    private val gate = ModifierGate(
+        mapOf(CTRL to setOf("lctrl", "rctrl"), ALT to setOf("lalt", "ralt"), SUPER to setOf("lsuper", "rsuper")),
+    )
+
+    @Test
+    fun `alt and super block presses whatever snap is bound to`() {
+        assertTrue(gate.blocks("l", ALT, snapKey = "lctrl"))
+        assertTrue(gate.blocks("l", SUPER, snapKey = "lctrl"))
+        assertTrue(gate.blocks("l", CTRL or ALT, snapKey = "lctrl"))
+        assertFalse(gate.blocks("l", SHIFT, snapKey = "lctrl"))
+        assertFalse(gate.blocks("l", 0, snapKey = "lctrl"))
+    }
+
+    @Test
+    fun `ctrl blocks presses only when snap is bound elsewhere`() {
+        assertFalse(gate.blocks("l", CTRL, snapKey = "lctrl"))
+        assertFalse(gate.blocks("l", CTRL, snapKey = "rctrl"))
+        assertTrue(gate.blocks("l", CTRL, snapKey = "v"))
+        assertTrue(gate.blocks("l", CTRL, snapKey = "lalt"))
+    }
+
+    @Test
+    fun `a snap rebound to alt is not blocked by alt`() {
+        assertFalse(gate.blocks("l", ALT, snapKey = "lalt"))
+        assertTrue(gate.blocks("l", CTRL, snapKey = "lalt"))
+    }
+
+    @Test
+    fun `a modifier key is not blocked by its own bit`() {
+        assertFalse(gate.blocks("lctrl", CTRL, snapKey = "v"))
+        assertFalse(gate.blocks("ralt", ALT, snapKey = "v"))
+        assertFalse(gate.blocks("lctrl", CTRL or SHIFT, snapKey = "lctrl"))
+    }
+
+    @Test
+    fun `a modifier key is still blocked by other held modifiers`() {
+        assertTrue(gate.blocks("lctrl", CTRL or ALT, snapKey = "lctrl"))
+        assertTrue(gate.blocks("lctrl", SUPER, snapKey = "lctrl"))
+        assertTrue(gate.blocks("ralt", CTRL or ALT, snapKey = "v"))
     }
 
     @Test
@@ -296,5 +337,12 @@ class ControlsTest {
         assertTrue(c.active)
         assertFalse(c.consumeClick(Action.USE))
         assertEquals(Turn.NONE, c.frame(100.0, 0.0, 0.0))
+    }
+
+    private companion object {
+        const val SHIFT = 1
+        const val CTRL = 2
+        const val ALT = 4
+        const val SUPER = 8
     }
 }

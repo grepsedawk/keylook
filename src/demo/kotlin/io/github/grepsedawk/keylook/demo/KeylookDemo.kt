@@ -21,7 +21,7 @@ data class Frame(val file: String, val keys: List<String>, val caption: String, 
 class KeylookDemo : FabricClientGameTest {
     private val keyNames = mapOf(
         "H" to "key.keyboard.h", "J" to "key.keyboard.j", "K" to "key.keyboard.k", "L" to "key.keyboard.l",
-        "C" to "key.keyboard.c", "U" to "key.keyboard.u", "I" to "key.keyboard.i", "Shift" to "key.keyboard.left.shift",
+        "C" to "key.keyboard.c", "U" to "key.keyboard.u", "I" to "key.keyboard.i", "Ctrl" to "key.keyboard.left.control",
     )
     private val held = linkedSetOf<String>()
     private val frames = mutableListOf<Frame>()
@@ -39,6 +39,7 @@ class KeylookDemo : FabricClientGameTest {
         context.worldBuilder().create().use { world ->
             buildScene(world.server::runCommand)
             context.runOnClient<RuntimeException> { mc ->
+                mc.options.keyMappings.filter { it.name.startsWith("key.keylook.") }.forEach { it.setKey(it.defaultKey) }
                 mc.options.keyAdvancements.setKey(InputConstants.UNKNOWN)
                 KeyMapping.resetMapping()
                 mc.options.hideGui = true
@@ -114,10 +115,10 @@ class KeylookDemo : FabricClientGameTest {
     }
 
     private fun snap(key: String, caption: String) {
-        down("Shift")
+        down("Ctrl")
         frames(2, caption)
         hold(key, 8, caption)
-        up("Shift")
+        up("Ctrl")
     }
 
     private fun down(key: String) {
@@ -131,7 +132,7 @@ class KeylookDemo : FabricClientGameTest {
     }
 
     private fun send(key: String, action: Int) {
-        val modifiers = if ("Shift" in held && key != "Shift") InputConstants.MOD_SHIFT else 0
+        val modifiers = if ("Ctrl" in held) InputConstants.MOD_CONTROL else 0
         context.runOnClient<RuntimeException> { mc ->
             KeyboardHandler::class.java
                 .getDeclaredMethod("keyPress", Long::class.javaPrimitiveType, Int::class.javaPrimitiveType, KeyEvent::class.java)
