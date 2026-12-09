@@ -1,0 +1,88 @@
+# Keylook
+
+Play Minecraft without a mouse. Keylook lets you aim the camera, mine, place blocks and use items from the keyboard, and snap your view to exact directions with one key press. It's an accessibility mod, and it's just as handy if you'd simply rather keep your hands on the keys.
+
+It's a small client-side Fabric mod for Minecraft 26.1 through 26.4. It doesn't change anything on the server, so it works in singleplayer and on any multiplayer server.
+
+<!-- Demo GIF goes here: smooth L, C+L, Shift+L yaw snap, Shift+J/K pitch snaps, U mining, I opening a door -->
+
+## Controls
+
+| Key | Hold or press | What it does |
+|---|---|---|
+| H / L | Hold | Turn left / right (193° per second) |
+| J / K | Hold | Look down / up (151° per second), stops at straight up and straight down |
+| C | Hold with H/J/K/L | Precise turning, 40° per second on both axes |
+| Left Shift + H / L | Press | Snap to the next compass direction. Facing 100°, Shift+L takes you to 180° (the nearest direction is 90°, then one more step) |
+| Left Shift + J / K | Press | Snap between straight down, level and straight up. Shift+K from level looks straight up, Shift+J from 30° down looks straight down |
+| U | Hold or tap | Attack / mine, same as left click |
+| I | Hold or tap | Use item / place block, same as right click |
+
+A few details:
+
+- Opposite keys cancel out (H and L together does nothing).
+- Snaps fire once per press. Holding the key doesn't repeat them, and they ignore C.
+- If you press Shift _after_ you're already holding H or L, turning just pauses until you let go of Shift. Same for J and K.
+- U and I combine with the mouse. Holding U and left click together counts as one held attack, and it keeps going until you release both.
+- Keys pressed while holding Ctrl, Alt or Cmd/Super are ignored, so shortcuts from other mods don't turn your view.
+- Everything stops while chat, your inventory, the pause menu or any other screen is open, and when the game window loses focus. You need to press a key again after closing a screen.
+
+## Vim and HJKL
+
+If you know vim, HJKL works the way you'd expect: H and L turn left and right, J and K look down and up. Not a vim person? Rebind the 4 look keys to the arrow keys (see Rebinding below) and Shift+arrow snaps work the same way.
+
+## Who it helps
+
+- Players who can't use a mouse comfortably (RSI, tremor, limited hand mobility, one-handed play)
+- Players on a laptop trackpad who want precise aim
+- Anyone who wants to face exactly north, or look straight down to bridge, without fiddling
+
+Inventory, chests and menus still need the mouse (or the vanilla keyboard navigation with Tab and arrow keys). Keylook only covers looking around, attacking/mining and using items.
+
+## Install (Prism Launcher)
+
+1. Create a new instance for Minecraft 26.1, 26.1.1, 26.1.2, 26.2, 26.3 or 26.4 and pick **Fabric** as the mod loader.
+2. Right click the instance, **Edit** > **Mods** > **Download mods**, and add **Fabric API** and **Fabric Language Kotlin**. (Or download them from Modrinth and drop the jars in the `mods` folder.)
+3. Download the Keylook jar from [Modrinth](https://modrinth.com/mod/keylook) or the [GitHub releases](https://github.com/grepsedawk/keylook/releases) and put it in the same `mods` folder.
+4. Launch the game and fix the L conflict below.
+
+### Fix the L conflict
+
+Vanilla Minecraft opens the Advancements screen on L. Keylook doesn't steal keys from other bindings, so out of the box pressing L turns you right **and** opens Advancements (which then stops the turn).
+
+Go to **Options** > **Controls** > **Key Binds**, find **Advancements** and move it to another key (or click it and press Escape to unbind it). Minecraft shows conflicting keys in red, which makes them easy to spot.
+
+## Rebinding
+
+All 8 keys live in their own **Keylook** section under **Options** > **Controls** > **Key Binds**. They're normal key bindings, so you can move any of them to another key or a mouse button, and your choices are saved with the rest of your controls.
+
+## FAQ
+
+**Can I change the turning speeds?**
+Not yet. The speeds are fixed in this first version (they match the JsMacros scripts Keylook grew out of). A settings screen for speeds might come later; open an issue if you need it.
+
+**I use Zoomify (or another zoom mod) on C.**
+Move one of them. Either rebind Keylook's **Precise look** or move the zoom key. Note vanilla also uses C + a number to save a hotbar in creative mode.
+
+**Shift also makes me sneak.**
+Yep, Left Shift is both sneak and the snap modifier by default, so you crouch for a moment while snapping. If that bothers you, move **Snap modifier** to another key.
+
+**I used the old JsMacros look/attack/use scripts.**
+Disable those macros (or remove JsMacros) before using Keylook, otherwise both will turn you at once and you'll spin twice as fast.
+
+**Does the mouse still work?**
+Yes. Mouse look, left click and right click work exactly as before, and you can mix them with Keylook keys whenever you like.
+
+**Is it allowed on servers?**
+Keylook only reads your keyboard and turns your camera, the same thing your mouse does. It sends no extra packets and has no automation. That said, every server has its own rules, so check them if you're unsure.
+
+**Where's the auto-attack toggle / attack repeat from the old scripts?**
+Left out of this version on purpose. Keylook sticks to inputs that you're actively holding.
+
+## Building from source
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+MIT, see [LICENSE](LICENSE).

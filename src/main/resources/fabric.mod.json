@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "keylook",
+  "version": "${version}",
+  "name": "Keylook",
+  "description": "Accessibility mod: aim the camera, attack and use items with the keyboard, no mouse needed. HJKL look keys like vim, or rebind them to the arrow keys.",
+  "authors": ["Ally Piechowski"],
+  "contact": {
+    "homepage": "https://github.com/grepsedawk/keylook",
+    "sources": "https://github.com/grepsedawk/keylook",
+    "issues": "https://github.com/grepsedawk/keylook/issues"
+  },
+  "license": "MIT",
+  "icon": "assets/keylook/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      {
+        "adapter": "kotlin",
+        "value": "io.github.grepsedawk.keylook.KeylookClient"
+      }
+    ]
+  },
+  "mixins": ["keylook.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": ">=26.1 <=26.4",
+    "java": ">=25",
+    "fabric-api": "*",
+    "fabric-language-kotlin": ">=1.14.4+kotlin.2.5.0"
+  }
+}

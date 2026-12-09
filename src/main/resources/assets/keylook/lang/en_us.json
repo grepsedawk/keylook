@@ -1,0 +1,11 @@
+{
+  "key.category.keylook.controls": "Keylook",
+  "key.keylook.look_left": "Look left",
+  "key.keylook.look_down": "Look down",
+  "key.keylook.look_up": "Look up",
+  "key.keylook.look_right": "Look right",
+  "key.keylook.precise": "Precise look (hold)",
+  "key.keylook.snap": "Snap modifier (hold)",
+  "key.keylook.attack": "Attack/destroy",
+  "key.keylook.use": "Use item/place block"
+}
