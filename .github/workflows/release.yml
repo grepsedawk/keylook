@@ -37,3 +37,15 @@ jobs:
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
         run: ./gradlew --no-daemon --no-configuration-cache modrinth
+      - name: Mark Modrinth version client-only
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          id=$(curl -sf -H "Authorization: $MODRINTH_TOKEN" -A 'grepsedawk/keylook release workflow' \
+            https://api.modrinth.com/v2/project/keylook/version \
+            | jq -r --arg v "$version" '.[] | select(.version_number == $v) | .id')
+          test -n "$id" || { echo "No Modrinth version $version"; exit 1; }
+          curl -sf -X PATCH -H "Authorization: $MODRINTH_TOKEN" -A 'grepsedawk/keylook release workflow' \
+            -H 'Content-Type: application/json' --data '{"environment":"client_only"}' \
+            "https://api.modrinth.com/v3/version/$id"
