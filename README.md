@@ -32,16 +32,6 @@ Inventory, chests and menus still need the mouse (or vanilla keyboard navigation
 | U | Hold or tap | Attack / mine, same as left click |
 | I | Hold or tap | Use item / place block, same as right click |
 
-A few details:
-
-- Opposite keys cancel out (H and L together does nothing).
-- Snaps fire once per press. Holding the key doesn't repeat them, and they ignore C.
-- Either Ctrl key snaps, and so does Caps Lock if you've remapped it to Control (on a Mac, **System Settings** > **Keyboard** > **Modifier Keys**). The same goes for Shift, Alt or Cmd if you move **Snap modifier** to one of them.
-- If you press Ctrl _after_ you're already holding H or L, turning just pauses until you let go of Ctrl. Same for J and K.
-- U and I combine with the mouse. Holding U and left click together counts as one held attack, and it keeps going until you release both.
-- Keys pressed while holding Alt or Cmd/Super are ignored, so shortcuts from other mods don't turn your view. Ctrl is ignored too, unless it's your snap key (whatever key you bind **Snap modifier** to always works for snapping).
-- Everything stops while chat, your inventory, the pause menu or any other screen is open, and when the game window loses focus. You need to press a key again after closing a screen.
-
 ## Install (Prism Launcher)
 
 1. Create a new instance for Minecraft 26.1, 26.1.1, 26.1.2, 26.2, 26.3 or 26.4 and pick **Fabric** as the mod loader.
