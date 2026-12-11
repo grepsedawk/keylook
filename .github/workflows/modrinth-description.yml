@@ -1,0 +1,24 @@
+name: Modrinth description
+
+on:
+  push:
+    branches: [main]
+    paths: [README.md]
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - name: Push README to Modrinth
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+        run: |
+          repo=https://github.com/${GITHUB_REPOSITORY}
+          sed -e "s#](docs/\([^)]*\))#](https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/docs/\1)#g" \
+              -e "s#](\([A-Z][A-Z_]*\.md\))#](${repo}/blob/main/\1)#g" \
+              -e "s#](LICENSE)#](${repo}/blob/main/LICENSE)#" README.md > body.md
+          jq -n --rawfile body body.md '{body: $body}' > patch.json
+          curl -sf -X PATCH -H "Authorization: $MODRINTH_TOKEN" -A "${GITHUB_REPOSITORY} description sync" \
+            -H 'Content-Type: application/json' --data @patch.json https://api.modrinth.com/v2/project/keylook
